@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bandeiras do Mundo</title>
+<meta name="claude:search" content="Jogo infantil de adivinhar bandeiras de países, em português, feito para iPad. A criança vê uma bandeira e o mapa do continente com o país marcado, escolhe entre opções (cada uma com botão para ouvir o nome) ou fala a resposta, aperta Submeter e o jogo diz o nome do país. Tem níveis fácil, médio e difícil, estrelas, sequência de acertos e um álbum de bandeiras. Parecido com um quiz de geografia ou flashcards.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bandeiras">
+<meta name="theme-color" content="#1477d4">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+@font-face{font-family:"Baloo 2";font-weight:500 800;font-display:swap;src:url(fonts/baloo2.woff2) format("woff2")}
+:root{color-scheme:light dark;
+--sky:light-dark(#1477d4,#0b3d73);--sea:light-dark(#0d5fb0,#072c55);
+--card:light-dark(#ffffff,#13263f);--ink:light-dark(#122033,#eef4fb);--soft:light-dark(#5a6b80,#a9bad0);
+--line:light-dark(#d6e2ef,#2a4466);--sun:#ffc928;--ok:#1f9d55;--okbg:light-dark(#e3f7ea,#123b26);
+--bad:#e0453a;--badbg:light-dark(#fde7e5,#4a1c19);--pick:light-dark(#fff4cc,#4a3b08);
+--land:light-dark(#dfe7f0,#2a3d57);--cont:light-dark(#9ed3a8,#2f6b45);--ocean:light-dark(#eaf4fd,#0d1d33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{touch-action:manipulation}
+body{margin:0;min-height:100vh;min-height:100dvh;background:linear-gradient(180deg,var(--sky),var(--sea));background-attachment:fixed;color:var(--ink);font:18px/1.4 "Baloo 2",ui-rounded,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:18px;min-height:48px}
+button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+button:disabled{cursor:default;opacity:.45}
+main{max-width:1180px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#fff;margin-bottom:14px}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
+h2{font-size:30px;line-height:1.1;margin:0 0 6px}
+.hd{display:flex;gap:10px;align-items:center}
+.pill{display:flex;align-items:center;gap:6px;background:#ffffff26;color:#fff;border-radius:99px;padding:4px 14px;font-weight:800;font-size:20px;min-height:44px}
+.pill svg{width:22px;height:22px}
+.panel{background:var(--card);border-radius:28px;padding:22px;box-shadow:0 14px 40px #0003}
+.sub{color:var(--soft);margin:0 0 16px}
+.levels{display:grid;gap:14px}
+.lvl{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;text-align:left;padding:16px 18px;background:var(--card);border:3px solid var(--line)}
+.lvl b{display:block;font-size:28px;line-height:1.1}
+.lvl small{color:var(--soft);font-size:16px}
+.mini{display:flex;gap:6px}
+.mini img{width:52px;height:39px;border-radius:5px;box-shadow:0 0 0 1px #0002;object-fit:cover}
+.dot{width:18px;height:18px;border-radius:50%}
+.starrow{color:var(--sun);font-size:22px;letter-spacing:2px;white-space:nowrap}
+.albumbtn{margin-top:16px;width:100%;background:var(--sun);color:#3a2a00;font-weight:800;font-size:22px;min-height:60px}
+/* jogo */
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#fff;font-weight:700;margin-bottom:8px;flex-wrap:wrap}
+.bar{height:12px;background:#ffffff40;border-radius:9px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;background:var(--sun);border-radius:9px;transition:width .4s}
+.stage{display:grid;gap:16px}
+.see{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px}
+.card{background:var(--card);border-radius:24px;padding:12px;box-shadow:0 10px 30px #0002}
+.flag{display:flex;align-items:center;justify-content:center;aspect-ratio:4/3}
+.flag img{width:100%;height:100%;min-height:0;object-fit:contain;border-radius:8px;filter:drop-shadow(0 4px 10px #0003)}
+.map{display:flex;flex-direction:column}
+.map .where{font-weight:800;font-size:18px;text-align:center;margin-bottom:4px}
+.map .box{flex:1;border-radius:14px;overflow:hidden;background:var(--ocean);display:grid}
+.map svg{width:100%;height:100%;min-height:150px;display:block}
+.map path{fill:var(--land);stroke:var(--card);stroke-width:.25}
+.map .cont path{fill:var(--cont)}
+.map path.here{fill:var(--bad)!important}
+.map circle{fill:none;stroke:var(--bad);stroke-width:1.2;animation:ring 1.6s ease-in-out infinite}
+@keyframes ring{50%{opacity:.35}}
+.ask{display:flex;flex-direction:column;gap:12px}
+.q{text-align:center;font-size:24px;font-weight:800;margin:0;color:#fff}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lvl3 .opts{grid-template-columns:1fr}
+.opt{display:flex;align-items:stretch;background:var(--card);border:3px solid var(--line);border-radius:20px;overflow:hidden}
+.opt .pk{flex:1;background:transparent;border-radius:0;font-size:23px;font-weight:800;min-height:68px;padding:6px 6px 6px 16px;text-align:left;line-height:1.1}
+.opt .say{flex:none;width:64px;background:light-dark(#eef4fb,#1c3352);border-radius:0;display:grid;place-items:center;color:#0d5fb0}
+:root[data-theme=dark] .opt .say,.say{color:light-dark(#0d5fb0,#9cc9ff)}
+.say svg{width:28px;height:28px}
+.opt.sel{border-color:var(--sun);background:var(--pick)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.actions{display:grid;grid-template-columns:1fr 1.4fr;gap:12px}
+.mic{background:#fff;color:#0d5fb0;font-weight:800;font-size:22px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:68px}
+.mic svg{width:28px;height:28px}
+.mic.on{background:var(--bad);color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 12px #e0453a40}}
+.go{background:var(--sun);color:#3a2a00;font-weight:800;font-size:26px;min-height:68px}
+.typed{display:flex;gap:10px}
+.typed input{flex:1;font-size:20px;min-height:56px;border-radius:16px;border:3px solid var(--line);padding:0 14px;background:var(--card);-webkit-user-select:text;user-select:text}
+.heard{min-height:26px;text-align:center;color:#fff;font-size:18px}
+.fb{padding:16px;border-radius:22px;text-align:center;font-size:28px;font-weight:800}
+.fb.ok{background:var(--okbg);color:var(--ok)}.fb.no{background:var(--badbg);color:var(--bad)}
+.fb p{margin:0 0 6px;color:var(--ink);font-size:22px}
+.fb .new{display:inline-block;background:var(--sun);color:#3a2a00;border-radius:99px;padding:0 14px;font-size:17px;margin-bottom:10px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.ghost{background:transparent;border:3px solid currentColor;padding:0 18px;font-weight:800}
+.solid{background:var(--sun);color:#3a2a00;padding:0 28px;font-weight:800;font-size:24px;min-height:60px}
+.back{background:#ffffff26;color:#fff;padding:0 18px;font-weight:800;min-height:44px}
+.streak{display:inline-flex;align-items:center;gap:4px}
+.streak.hot{animation:pop .5s}
+@keyframes pop{40%{transform:scale(1.35)}}
+/* fim e álbum */
+.end{text-align:center}
+.big{font-size:72px;line-height:1;font-weight:800;color:var(--sun);margin:8px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px;margin:14px 0 22px;text-align:center}
+.grid figure{margin:0}
+.grid img{width:100%;aspect-ratio:4/3;object-fit:contain;border-radius:6px}
+.grid figcaption{font-weight:700;font-size:16px;line-height:1.15;margin-top:2px}
+.grid .lock img{filter:grayscale(1) brightness(1.6) opacity(.35)}
+.grid .lock figcaption{color:var(--soft)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
+.tabs button{padding:0 18px;background:light-dark(#eef4fb,#1c3352);font-weight:800}
+.tabs button[aria-pressed=true]{background:var(--sun);color:#3a2a00}
+.note{color:#ffffffcc;font-size:15px;text-align:center;margin-top:16px}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
+.confetti i{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+[hidden]{display:none!important}
+@media(min-width:900px) and (orientation:landscape){.stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.see{grid-template-columns:1fr}.flag{aspect-ratio:auto;height:min(42vh,calc((50vw - 60px)*.75))}.map svg{height:max(150px,calc(100dvh - 42vh - 250px))}}
+@media(min-width:700px) and (orientation:portrait){.flag{max-height:34vh}}
+.grid .lock img{background:var(--line)}
+@media(max-width:560px){.see{grid-template-columns:1fr}.opts{grid-template-columns:1fr}.actions{grid-template-columns:1fr}.lvl{grid-template-columns:auto 1fr}.lvl .mini{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1 id="ttl">Bandeiras do Mundo</h1>
+<div class="hd"><span class="pill" title="Estrelas"><svg viewBox="0 0 24 24" fill="#ffc928"><path d="m12 2 3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6Z"/></svg><span id="tot">0</span></span><button class="back" id="home" hidden>Início</button></div>
+</header>
+
+<section id="s-start" class="panel">
+<h2>Escolha o nível</h2>
+<p class="sub">10 bandeiras por rodada. Toque na resposta ou fale o nome do país, depois aperte Submeter.</p>
+<div class="levels" id="levels"></div>
+<button class="albumbtn" id="album">Meu álbum de bandeiras <span id="albN"></span></button>
+</section>
+
+<section id="s-play" hidden>
+<div class="top"><span id="count"></span><span class="streak" id="streak"></span></div>
+<div class="bar"><i id="prog"></i></div>
+<div class="stage">
+<div class="see">
+<div class="card flag"><img id="flag" alt="Bandeira para adivinhar"></div>
+<div class="card map"><div class="where" id="where"></div><div class="box" id="map"></div></div>
+</div>
+<div class="ask">
+<p class="q">De qual país é esta bandeira?</p>
+<div class="opts" id="opts"></div>
+<div class="fb" id="fb" hidden></div>
+<div class="actions" id="acts">
+<button class="mic" id="mic" hidden><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v7a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1A7 7 0 0 0 19 12h-2Z"/></svg><span id="micT">Falar</span></button>
+<button class="go" id="go" disabled>Submeter</button>
+</div>
+<form class="typed" id="typed" hidden><input id="typedIn" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Fale no microfone do teclado ou escreva" aria-label="Resposta falada ou escrita"><button class="ghost" style="color:#fff">OK</button></form>
+<div class="heard" id="heard" aria-live="polite"></div>
+</div>
+</div>
+</section>
+
+<section id="s-end" class="panel end" hidden>
+<h2 id="endT"></h2>
+<div class="big" id="endN"></div>
+<div class="starrow" id="endS"></div>
+<p class="sub" id="endX" style="margin-top:8px"></p>
+<div id="missWrap"><p class="sub">Bandeiras para treinar:</p><div class="grid" id="missed"></div></div>
+<div class="row"><button class="solid" id="again">Jogar de novo</button><button class="ghost" id="other">Trocar nível</button></div>
+</section>
+
+<section id="s-album" class="panel" hidden>
+<h2>Meu álbum</h2>
+<p class="sub" id="albSub"></p>
+<div class="tabs" id="albTabs"></div>
+<div class="grid" id="albGrid"></div>
+</section>
+<p class="note" id="micNote" hidden></p>
+</main>
+
+<script>
+{
+const RAW = {
+facil:`br|Brasil|do;ar|Argentina|da;pt|Portugal|de;us|Estados Unidos|dos;jp|Japão|do;ca|Canadá|do;it|Itália|da;fr|França|da;de|Alemanha|da;es|Espanha|da;gb|Reino Unido|do;mx|México|do;cn|China|da;kr|Coreia do Sul|da;in|Índia|da;au|Austrália|da;ru|Rússia|da;uy|Uruguai|do;cl|Chile|do;ch|Suíça|da;gr|Grécia|da;il|Israel|de;tr|Turquia|da;jm|Jamaica|da;za|África do Sul|da`,
+medio:`co|Colômbia|da;ve|Venezuela|da;pe|Peru|do;py|Paraguai|do;bo|Bolívia|da;ec|Equador|do;cu|Cuba|de;nl|Holanda|da;be|Bélgica|da;ie|Irlanda|da;se|Suécia|da;no|Noruega|da;dk|Dinamarca|da;fi|Finlândia|da;pl|Polônia|da;at|Áustria|da;hr|Croácia|da;ua|Ucrânia|da;eg|Egito|do;ma|Marrocos|do;ng|Nigéria|da;sa|Arábia Saudita|da;vn|Vietnã|do;th|Tailândia|da;id|Indonésia|da;ph|Filipinas|das;nz|Nova Zelândia|da;ao|Angola|de;mz|Moçambique|de;cv|Cabo Verde|de;is|Islândia|da;gb-sct|Escócia|da;gb-wls|País de Gales|do;gb-eng|Inglaterra|da;pk|Paquistão|do;ke|Quênia|do;gh|Gana|de;sn|Senegal|do;cm|Camarões|de;cr|Costa Rica|da;pa|Panamá|do;hu|Hungria|da;cz|Tchéquia|da;kp|Coreia do Norte|da;lb|Líbano|do`,
+dificil:`ro|Romênia|da;td|Chade|do;mc|Mônaco|de;ad|Andorra|de;md|Moldávia|da;sk|Eslováquia|da;si|Eslovênia|da;rs|Sérvia|da;bg|Bulgária|da;lt|Lituânia|da;lv|Letônia|da;ee|Estônia|da;lu|Luxemburgo|de;ir|Irã|do;iq|Iraque|do;sy|Síria|da;jo|Jordânia|da;ae|Emirados Árabes Unidos|dos;qa|Catar|do;bh|Bahrein|do;kw|Kuwait|do;ye|Iêmen|do;sd|Sudão|do;af|Afeganistão|do;np|Nepal|do;bt|Butão|do;lk|Sri Lanka|do;bd|Bangladesh|de;mm|Mianmar|de;kh|Camboja|do;la|Laos|do;mn|Mongólia|da;kz|Cazaquistão|do;uz|Uzbequistão|do;tj|Tajiquistão|do;ge|Geórgia|da;am|Armênia|da;az|Azerbaijão|do;by|Belarus|de;al|Albânia|da;mk|Macedônia do Norte|da;ba|Bósnia e Herzegovina|da;me|Montenegro|de;cy|Chipre|de;mt|Malta|de;tn|Tunísia|da;dz|Argélia|da;ly|Líbia|da;et|Etiópia|da;tz|Tanzânia|da;ug|Uganda|de;rw|Ruanda|de;zm|Zâmbia|da;zw|Zimbábue|do;bw|Botsuana|de;na|Namíbia|da;mg|Madagascar|de;ci|Costa do Marfim|da;ml|Mali|do;gn|Guiné|da;gw|Guiné-Bissau|da;lr|Libéria|da;st|São Tomé e Príncipe|de;tl|Timor-Leste|do;gt|Guatemala|da;hn|Honduras|de;ni|Nicarágua|da;sv|El Salvador|de;ht|Haiti|do;tt|Trinidad e Tobago|de;bs|Bahamas|das;pr|Porto Rico|de;gy|Guiana|da;sr|Suriname|do;fj|Fiji|de;pg|Papua-Nova Guiné|da;my|Malásia|da;sg|Singapura|de;pw|Palau|de`};
+// Bandeiras parecidas: viram as opções erradas no difícil (e às vezes no médio)
+const LOOK = ['ro td ad md','id mc pl sg','ie ci it','au nz','no is dk se fi','co ec ve','ml gn sn cm','lt bo gh et','hu bg ir tj','at lv lb pe','jo sd ae kw','sy iq eg ye','us lr my','cu pr cl','sk si rs ru','hn ni sv gt','qa bh','jp bd pw','tr tn','ar uy gt','nl lu hr py','be de','ch dk','mx it ie','gb-eng ge ch','gb-sct fi gr'].map(s=>s.split(' '));
+const ALIAS = {us:['eua','america','estados unidos da america'],nl:['paises baixos'],cz:['republica tcheca','tcheca'],by:['bielorrussia'],mm:['birmania'],ae:['emirados'],gb:['gra bretanha'],'gb-wls':['gales'],ci:['marfim'],tl:['timor'],ba:['bosnia'],mk:['macedonia'],ir:['ira'],kp:['norte'],kr:['sul'],za:['africa'],sa:['arabia'],pg:['papua'],gw:['bissau'],st:['sao tome'],tt:['trinidad'],nz:['zelandia'],lk:['sri lanca'],cv:['cabo'],cr:['costa'],sv:['salvador']};
+const LV = {facil:{name:'Fácil',n:3,c:'#1f9d55',look:0,sample:['br','jp','us']},medio:{name:'Médio',n:4,c:'#f29a1a',look:.5,sample:['co','se','ao']},dificil:{name:'Difícil',n:4,c:'#e0453a',look:1,sample:['ro','bt','np']}};
+const ALL = {}, POOL = {};
+for (const k in RAW) POOL[k] = RAW[k].split(';').map(s=>{const [c,n,p]=s.split('|');return ALL[c]={c,n,p,lv:k}});
+const ROUND = 10;
+// Mapa: região e enquadramento (viewBox do mapa 1010x666)
+const CA = 'cu jm ht do bs bb tt pr cr pa gt hn ni sv bz'.split(' ');
+const REG = {EU:['Europa','385 140 290 245'],AS:['Ásia','555 135 455 390'],AF:['África','410 320 260 265'],NA:['América do Norte','0 40 470 420'],CA:['América Central e Caribe','170 330 200 130'],SA:['América do Sul','200 410 230 250'],OC:['Oceania','740 400 270 240'],RU:['Europa e Ásia','430 40 580 340']};
+
+const $ = id=>document.getElementById(id);
+const norm = s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim();
+const shuf = a=>{a=a.slice();for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const src = c=>'flags/'+c+'.svg';
+const phrase = f=>'bandeira '+f.p+' '+f.n;
+const IC_SAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3Zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4ZM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6Z"/></svg>';
+const IC_FIRE = '<svg viewBox="0 0 24 24" width="22" height="22" fill="#ffc928"><path d="M13.5.7s.7 2.6.7 4.7c0 2-1.3 3.6-3.3 3.6S7.4 7.4 7.4 5.4l.03-.36A13.8 13.8 0 0 0 4 14a8 8 0 0 0 16 0C20 8.6 17.4 3.8 13.5.7ZM11.7 20a3 3 0 0 1-3-2.9c0-1.6 1-2.7 2.8-3 1.8-.4 3.6-1.2 4.6-2.6.4 1.3.6 2.6.6 4A4.9 4.9 0 0 1 11.7 20Z"/></svg>';
+
+/* ---------- progresso salvo no aparelho ---------- */
+const KEY='bandeiras-v1';
+let P={box:{},album:{},best:{},stars:0,bestStreak:0};
+try{Object.assign(P,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+// Repetição inteligente: as que ele erra pesam mais, as que acerta continuam aparecendo
+const weight=c=>P.box[c]==null?3:[6,4,2.5,1.5,1][Math.min(P.box[c],4)];
+function pickWeighted(list,n){
+  const pool=list.map(f=>({f,w:weight(f.c)})), out=[];
+  while(out.length<n&&pool.length){
+    let r=Math.random()*pool.reduce((s,x)=>s+x.w,0), i=0;
+    while((r-=pool[i].w)>0&&i<pool.length-1) i++;
+    out.push(pool.splice(i,1)[0].f);
+  }
+  return out;
+}
+
+let S={screen:'start'};
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>S);
+
+/* ---------- voz que fala ---------- */
+const inArtifact = !!window.claude?.use;
+let tts=null, ptVoice=null;
+const ss=window.speechSynthesis;
+function loadVoices(){ if(!ss) return; const v=ss.getVoices(); ptVoice=v.find(x=>x.lang==='pt-BR'&&/luciana|felipe|google/i.test(x.name))||v.find(x=>x.lang==='pt-BR')||v.find(x=>/^pt/.test(x.lang))||null }
+if(ss){ loadVoices(); ss.addEventListener?.('voiceschanged',loadVoices) }
+if(inArtifact) window.claude.use('tts').then(t=>{tts=t}).catch(()=>{});
+function speak(text){
+  if(listening) stopListen();
+  if(ss && ptVoice) return native(text);
+  if(tts){ tts.speak(text,{language:'pt-BR',rate:.9}).catch(()=>native(text)); return }
+  native(text);
+}
+function native(text){
+  try{ if(!ss) return; ss.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='pt-BR'; u.rate=.92; if(ptVoice) u.voice=ptVoice; ss.speak(u) }catch(e){}
+}
+
+/* ---------- ouvir a criança ---------- */
+let dict=null, rec=null, listening=false;
+const SR = window.SpeechRecognition||window.webkitSpeechRecognition;
+function setListening(on){ listening=on; $('mic').classList.toggle('on',on); $('micT').textContent=on?'Ouvindo…':'Falar' }
+function showTyped(msg){ $('typed').hidden=false; if(msg){ $('micNote').textContent=msg; $('micNote').hidden=false } }
+if(inArtifact){
+  window.claude.use('dictation').then(d=>{
+    if(!d){ $('mic').hidden=true; showTyped('O botão Falar funciona no app do iPad e no Chrome. Aqui, use o microfone do teclado ou toque na opção.'); return }
+    dict=d; $('mic').hidden=false;
+    d.onPartial(({text})=>{ $('heard').textContent='Ouvindo: '+text });
+    d.onFinal(({text})=>heard([text]));
+    d.onState(({state})=>setListening(state==='listening'));
+  }).catch(()=>showTyped());
+} else if(SR){
+  $('mic').hidden=false;
+} else {
+  showTyped('Este navegador não reconhece voz. Use o microfone do teclado ou toque na opção.');
+}
+function startListen(){
+  $('heard').textContent='Pode falar…';
+  if(dict){ dict.start().catch(err=>{ const c=err?.code||err; $('heard').textContent=c==='not_granted'?'O microfone não foi liberado. Toque na opção.':'Não consegui ouvir. Tente de novo.' }); return }
+  if(!SR) return;
+  try{
+    rec=new SR(); rec.lang='pt-BR'; rec.interimResults=true; rec.maxAlternatives=5; rec.continuous=false;
+    rec.onstart=()=>setListening(true);
+    rec.onend=()=>setListening(false);
+    rec.onresult=e=>{
+      const r=e.results[e.results.length-1];
+      if(r.isFinal) heard(Array.from(r).map(a=>a.transcript));
+      else $('heard').textContent='Ouvindo: '+r[0].transcript;
+    };
+    rec.onerror=e=>{
+      setListening(false);
+      if(e.error==='network'){ $('heard').textContent='Sem internet o iPad não reconhece a voz aqui. Toque na opção ou use o microfone do teclado.'; showTyped() }
+      else if(e.error==='not-allowed'||e.error==='service-not-allowed'){ $('heard').textContent='O microfone não foi liberado. Toque na opção.'; showTyped() }
+      else if(e.error==='no-speech') $('heard').textContent='Não ouvi nada. Aperte Falar e tente de novo.';
+    };
+    rec.start();
+  }catch(e){ setListening(false); showTyped() }
+}
+function stopListen(){ try{ dict?dict.stop().catch(()=>{}):rec?.stop() }catch(e){} setListening(false) }
+
+function heard(alts){
+  if(S.screen!=='play'||S.done) return;
+  const opts=S.q[S.i].opts;
+  for(const text of alts){
+    const t=norm(text); if(!t) continue;
+    let bestC=null,bestL=0; const hits=new Set();
+    for(const c of opts) for(const n of [ALL[c].n,...(ALIAS[c]||[])].map(norm)){
+      const m=t.includes(n)?n.length:(t.length>=4&&n.includes(t))?t.length:0;
+      if(m){ hits.add(c); if(m>bestL){bestL=m;bestC=c} }
+    }
+    if(bestC&&(hits.size===1||t.includes(norm(ALL[bestC].n)))){
+      S.pick=bestC; renderQ(); stopListen();
+      $('heard').textContent='Você disse: '+text+'. Agora aperte Submeter.';
+      return;
+    }
+  }
+  $('heard').textContent='Você disse: '+(alts[0]||'')+'. Não achei nas opções, tente de novo.';
+}
+
+/* ---------- mapa ---------- */
+let svg=null, ring=null;
+fetch('map.svg').then(r=>r.text()).then(t=>{ $('map').innerHTML=t; svg=$('map').querySelector('svg'); svg.setAttribute('preserveAspectRatio','xMidYMid meet'); ring=document.createElementNS('http://www.w3.org/2000/svg','circle'); svg.appendChild(ring); if(S.screen==='play') drawMap() }).catch(()=>{ document.querySelector('.map').hidden=true });
+function region(c){
+  if(c==='ru') return 'RU';
+  if(CA.includes(c)) return 'CA';
+  const p=svg?.querySelector('#m-'+mapId(c)); return p?.parentNode.dataset.c||'EU';
+}
+const mapId=c=>c.startsWith('gb-')?'gb':c;
+function drawMap(){
+  const c=S.q[S.i].c;
+  if(!svg){ $('where').textContent=''; return }
+  svg.querySelectorAll('.cont').forEach(g=>g.classList.remove('cont'));
+  svg.querySelectorAll('.here').forEach(p=>p.classList.remove('here'));
+  const p=svg.querySelector('#m-'+mapId(c)), rg=region(c), R=REG[rg]||REG.EU;
+  $('where').textContent=({EU:'Fica na Europa',AS:'Fica na Ásia',AF:'Fica na África',NA:'Fica na América do Norte',CA:'Fica na América Central e Caribe',SA:'Fica na América do Sul',OC:'Fica na Oceania',RU:'Fica na Europa e na Ásia'})[rg];
+  const g=svg.querySelector(`g[data-c="${rg==='CA'?'NA':rg==='RU'?'EU':rg}"]`); g?.classList.add('cont');
+  if(rg==='RU') svg.querySelector('g[data-c="AS"]')?.classList.add('cont');
+  svg.setAttribute('viewBox',R[1]);
+  if(p){
+    p.classList.add('here');
+    const b=p.getBBox(), w=+R[1].split(' ')[2];
+    ring.setAttribute('cx',b.x+b.width/2); ring.setAttribute('cy',b.y+b.height/2);
+    ring.setAttribute('r',Math.max(w*.035,Math.max(b.width,b.height)/2+w*.015));
+    ring.style.strokeWidth=w*.006;
+  }
+}
+
+/* ---------- telas ---------- */
+function show(screen){
+  S.screen=screen;
+  for(const s of ['start','play','end','album']) $('s-'+s).hidden=s!==screen;
+  $('home').hidden=screen==='start';
+  $('tot').textContent=P.stars;
+}
+const stars=n=>n>=9?3:n>=6?2:n>=3?1:0;
+const starTxt=n=>'★'.repeat(stars(n))+'☆'.repeat(3-stars(n));
+function renderStart(){
+  $('levels').innerHTML=Object.entries(LV).map(([k,l])=>{
+    const b=P.best[k], got=POOL[k].filter(f=>P.album[f.c]).length;
+    return `<button class="lvl" data-lv="${k}"><span class="dot" style="background:${l.c}"></span><span><b>${l.name} ${b==null?'':'<span class="starrow">'+starTxt(b)+'</span>'}</b><small>${POOL[k].length} bandeiras · ${l.n} opções · ${got} no álbum${b==null?'':' · recorde '+b+'/'+ROUND}</small></span><span class="mini">${l.sample.map(c=>`<img src="${src(c)}" alt="">`).join('')}</span></button>`;
+  }).join('');
+  $('albN').textContent=`(${Object.keys(P.album).length} de ${Object.keys(ALL).length})`;
+  show('start');
+}
+function startRound(lv){
+  const q=pickWeighted(POOL[lv],ROUND).map(f=>({c:f.c,opts:options(f,lv)}));
+  S={screen:'play',lv,q,i:0,score:0,streak:0,pick:null,done:false,miss:[],fresh:false};
+  renderQ();
+}
+function options(f,lv){
+  const l=LV[lv], out=[f.c];
+  if(Math.random()<l.look){
+    const g=LOOK.filter(g=>g.includes(f.c)).flat().filter(c=>c!==f.c&&ALL[c]);
+    for(const c of shuf(g)) if(out.length<l.n&&!out.includes(c)) out.push(c);
+  }
+  for(const x of shuf(POOL[lv])) if(out.length<l.n&&!out.includes(x.c)) out.push(x.c);
+  return shuf(out);
+}
+function renderQ(){
+  show('play');
+  const it=S.q[S.i];
+  $('s-play').classList.toggle('lvl3',LV[S.lv].n===3);
+  $('count').textContent=`Bandeira ${S.i+1} de ${S.q.length}`;
+  $('streak').innerHTML=S.streak>=2?IC_FIRE+' Sequência de '+S.streak:'';
+  $('prog').style.width=((S.i+(S.done?1:0))/S.q.length*100)+'%';
+  if(!$('flag').src.endsWith(src(it.c))) $('flag').src=src(it.c);
+  const nx=S.q[S.i+1]; if(nx) new Image().src=src(nx.c);
+  $('opts').innerHTML=it.opts.map(c=>{
+    const cls=S.done?(c===it.c?' right':c===S.pick?' wrong':''):c===S.pick?' sel':'';
+    return `<div class="opt${cls}"><button class="pk" data-c="${c}" aria-pressed="${c===S.pick}" ${S.done?'disabled style="opacity:1"':''}>${ALL[c].n}</button><button class="say" data-say="${c}" aria-label="Ouvir ${ALL[c].n}">${IC_SAY}</button></div>`;
+  }).join('');
+  $('go').disabled=!S.pick||S.done;
+  $('acts').hidden=S.done;
+  if(S.done) $('typed').hidden=true; else if(!$('micNote').hidden) $('typed').hidden=false;
+  if(!S.done) $('heard').textContent='';
+  drawMap();
+  const fb=$('fb');
+  if(!S.done){ fb.hidden=true; return }
+  const ok=S.pick===it.c, f=ALL[it.c];
+  fb.hidden=false; fb.className='fb '+(ok?'ok':'no');
+  fb.innerHTML=`${S.fresh?'<span class="new">Nova no álbum!</span><br>':''}${ok?'Acertou!':'Quase!'}<p>Esta é a ${phrase(f)}.</p><div class="row"><button class="ghost" id="rep">Ouvir de novo</button><button class="solid" id="next">${S.i+1<S.q.length?'Próxima':'Ver resultado'}</button></div>`;
+}
+function submit(){
+  if(!S.pick||S.done) return;
+  stopListen();
+  const it=S.q[S.i], ok=S.pick===it.c, f=ALL[it.c];
+  S.done=true; S.fresh=false;
+  if(ok){
+    S.score++; S.streak++; P.stars++;
+    P.box[it.c]=(P.box[it.c]||0)+1;
+    if(!P.album[it.c]){ P.album[it.c]=1; S.fresh=true }
+    if(S.streak>P.bestStreak) P.bestStreak=S.streak;
+  } else { S.streak=0; P.box[it.c]=0; S.miss.push(it.c) }
+  save(); renderQ();
+  let msg=(ok?'Muito bem! ':'Ops! ')+'Esta é a '+phrase(f)+'.';
+  if(ok&&[3,5,7,10].includes(S.streak)){ msg+=' Sequência de '+S.streak+'!'; confetti(); $('streak').classList.remove('hot'); void $('streak').offsetWidth; $('streak').classList.add('hot') }
+  speak(msg);
+  $('next')?.focus();
+}
+function next(){
+  S.i++; S.pick=null; S.done=false; S.fresh=false;
+  if(S.i<S.q.length) return renderQ();
+  end();
+}
+function end(){
+  show('end');
+  const n=S.score, k=S.lv;
+  if(!S.saved){ if(P.best[k]==null||n>P.best[k]) P.best[k]=n; S.saved=true; save(); if(n>=9) confetti() }
+  $('endT').textContent=n===ROUND?'Perfeito, Rafa!':n>=7?'Muito bem, Rafa!':n>=4?'Bom trabalho, Rafa!':'Vamos treinar mais, Rafa!';
+  $('endN').textContent=`${n} de ${ROUND}`;
+  $('endS').textContent=starTxt(n);
+  $('endX').textContent=`Você tem ${P.stars} estrelas e ${Object.keys(P.album).length} bandeiras no álbum. Maior sequência: ${P.bestStreak}.`;
+  $('missWrap').hidden=!S.miss.length;
+  $('missed').innerHTML=S.miss.map(c=>`<figure><img src="${src(c)}" alt=""><figcaption>${ALL[c].n}</figcaption></figure>`).join('');
+  speak(`Você acertou ${n} de ${ROUND}!`);
+}
+let albLv='facil';
+function album(){
+  show('album'); S.screen='album';
+  $('albSub').textContent=`${Object.keys(P.album).length} de ${Object.keys(ALL).length} bandeiras. Acerte uma bandeira para colar no álbum. Toque numa bandeira para ouvir o nome.`;
+  $('albTabs').innerHTML=Object.entries(LV).map(([k,l])=>`<button data-alb="${k}" aria-pressed="${k===albLv}">${l.name} (${POOL[k].filter(f=>P.album[f.c]).length}/${POOL[k].length})</button>`).join('');
+  $('albGrid').innerHTML=POOL[albLv].map(f=>P.album[f.c]
+    ?`<figure data-say="${f.c}"><img src="${src(f.c)}" alt=""><figcaption>${f.n}</figcaption></figure>`
+    :`<figure class="lock"><img src="${src(f.c)}" alt=""><figcaption>?</figcaption></figure>`).join('');
+}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const d=document.createElement('div'); d.className='confetti';
+  const cs=['#ffc928','#1f9d55','#e0453a','#1477d4','#ffffff'];
+  d.innerHTML=Array.from({length:60},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cs[i%5]};animation-delay:${Math.random()*.5}s;animation-duration:${1.2+Math.random()}s"></i>`).join('');
+  document.body.appendChild(d); setTimeout(()=>d.remove(),2600);
+}
+function goHome(){ stopListen(); S={screen:'start'}; renderStart() }
+
+/* ---------- toques ---------- */
+document.addEventListener('click',e=>{
+  const sayEl=e.target.closest('[data-say]');
+  if(sayEl){ speak(ALL[sayEl.dataset.say].n); return }
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.lv) return startRound(b.dataset.lv);
+  if(b.dataset.alb){ albLv=b.dataset.alb; return album() }
+  if(b.dataset.c&&!S.done){ S.pick=b.dataset.c; renderQ(); return }
+  switch(b.id){
+    case 'go': return submit();
+    case 'next': return next();
+    case 'rep': return speak('Esta é a '+phrase(ALL[S.q[S.i].c])+'.');
+    case 'again': return startRound(S.lv);
+    case 'other': case 'home': return goHome();
+    case 'album': return album();
+    case 'mic': return listening?stopListen():startListen();
+  }
+});
+$('typed').addEventListener('submit',e=>{ e.preventDefault(); const v=$('typedIn').value; $('typedIn').value=''; $('typedIn').blur(); if(v.trim()) heard([v]) });
+document.addEventListener('keydown',e=>{
+  if(S.screen!=='play'||e.target.closest('input')) return;
+  if(e.key==='Enter'&&!e.target.closest('button')) S.done?next():submit();
+});
+
+if(!inArtifact&&'serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+function boot(d){
+  if(d&&d.screen==='play'&&d.q){ S=d; renderQ() }
+  else if(d&&d.screen==='end'&&d.q){ S=d; end() }
+  else renderStart();
+}
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>
