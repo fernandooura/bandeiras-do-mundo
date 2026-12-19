@@ -241,13 +241,13 @@ function native(text){
 /* ---------- ouvir a criança ---------- */
 let dict=null, rec=null, listening=false;
 const SR = window.SpeechRecognition||window.webkitSpeechRecognition;
-function setListening(on){ listening=on; $('mic').classList.toggle('on',on); $('micT').textContent=on?'Ouvindo…':'Falar' }
+function setListening(on){ listening=on; $('mic').classList.toggle('on',on); $('micT').textContent=on?'Ouvindo…':'Falar'; if(S.screen==='play') $('go').disabled=S.done||(!S.pick&&!on) }
 function showTyped(msg){ $('typed').hidden=false; if(msg){ $('micNote').textContent=msg; $('micNote').hidden=false } }
 if(inArtifact){
   window.claude.use('dictation').then(d=>{
     if(!d){ $('mic').hidden=true; showTyped('O botão Falar funciona no app do iPad e no Chrome. Aqui, use o microfone do teclado ou toque na opção.'); return }
     dict=d; $('mic').hidden=false;
-    d.onPartial(({text})=>{ $('heard').textContent='Ouvindo: '+text });
+    d.onPartial(({text})=>{ lastPartial=text; $('heard').textContent='Ouvindo: '+text });
     d.onFinal(({text})=>{ if(heard([text])) stopListen() });
     d.onState(({state})=>setListening(state==='listening'));
   }).catch(()=>showTyped());
@@ -256,10 +256,11 @@ if(inArtifact){
 } else {
   showTyped('Este navegador não reconhece voz. Use o microfone do teclado ou toque na opção.');
 }
-let tSil=0,tMax=0,lastAlts=[],matched=false;
+let tSil=0,tMax=0,lastAlts=[],matched=false,lastPartial='';
 function clearTimers(){ clearTimeout(tSil); clearTimeout(tMax) }
 function startListen(){
   $('heard').textContent='Pode falar…';
+  lastPartial='';
   if(dict){ dict.start().catch(err=>{ const c=err?.code||err; $('heard').textContent=c==='not_granted'?'O microfone não foi liberado. Toque na opção.':'Não consegui ouvir. Tente de novo.' }); return }
   if(!SR) return;
   try{
@@ -396,7 +397,7 @@ function renderQ(){
     const cls=S.done?(c===it.c?' right':c===S.pick?' wrong':''):c===S.pick?' sel':'';
     return `<div class="opt${cls}"><button class="pk" data-c="${c}" aria-pressed="${c===S.pick}" ${S.done?'disabled style="opacity:1"':''}>${ALL[c].n}</button><button class="say" data-say="${c}" aria-label="Ouvir ${ALL[c].n}">${IC_SAY}</button></div>`;
   }).join('');
-  $('go').disabled=!S.pick||S.done;
+  $('go').disabled=S.done||(!S.pick&&!listening);
   $('acts').hidden=S.done;
   if(S.done) $('typed').hidden=true; else if(!$('micNote').hidden) $('typed').hidden=false;
   if(!S.done) $('heard').textContent='';
@@ -407,7 +408,18 @@ function renderQ(){
   fb.hidden=false; fb.className='fb '+(ok?'ok':'no');
   fb.innerHTML=`${S.fresh?'<span class="new">Nova no álbum!</span><br>':''}${ok?'Acertou!':'Quase!'}<p>Esta é a ${phrase(f)}.</p><div class="row"><button class="ghost" id="rep">Ouvir de novo</button><button class="solid" id="next">${S.i+1<S.q.length?'Próxima':'Ver resultado'}</button></div>`;
 }
+// Apertar Submeter enquanto fala: termina de ouvir, usa o que ele disse e envia
+async function submitWhileListening(){
+  if(dict){
+    try{ await dict.stop() }catch(e){}
+    setListening(false);
+    if(!S.pick&&lastPartial) heard([lastPartial],true);
+  } else if(rec){ finishListen(true) }
+  else setListening(false);
+  if(S.pick) submit();
+}
 function submit(){
+  if(listening&&!S.done) return submitWhileListening();
   if(!S.pick||S.done) return;
   stopListen();
   const it=S.q[S.i], ok=S.pick===it.c, f=ALL[it.c];
