@@ -248,7 +248,7 @@ if(inArtifact){
     if(!d){ $('mic').hidden=true; showTyped('O botão Falar funciona no app do iPad e no Chrome. Aqui, use o microfone do teclado ou toque na opção.'); return }
     dict=d; $('mic').hidden=false;
     d.onPartial(({text})=>{ $('heard').textContent='Ouvindo: '+text });
-    d.onFinal(({text})=>heard([text]));
+    d.onFinal(({text})=>{ if(heard([text])) stopListen() });
     d.onState(({state})=>setListening(state==='listening'));
   }).catch(()=>showTyped());
 } else if(SR){
@@ -256,31 +256,55 @@ if(inArtifact){
 } else {
   showTyped('Este navegador não reconhece voz. Use o microfone do teclado ou toque na opção.');
 }
+let tSil=0,tMax=0,lastAlts=[],matched=false;
+function clearTimers(){ clearTimeout(tSil); clearTimeout(tMax) }
 function startListen(){
   $('heard').textContent='Pode falar…';
   if(dict){ dict.start().catch(err=>{ const c=err?.code||err; $('heard').textContent=c==='not_granted'?'O microfone não foi liberado. Toque na opção.':'Não consegui ouvir. Tente de novo.' }); return }
   if(!SR) return;
   try{
-    rec=new SR(); rec.lang='pt-BR'; rec.interimResults=true; rec.maxAlternatives=5; rec.continuous=false;
-    rec.onstart=()=>setListening(true);
-    rec.onend=()=>setListening(false);
-    rec.onresult=e=>{
-      const r=e.results[e.results.length-1];
-      if(r.isFinal) heard(Array.from(r).map(a=>a.transcript));
-      else $('heard').textContent='Ouvindo: '+r[0].transcript;
+    try{ rec?.abort() }catch(e){}
+    lastAlts=[]; matched=false;
+    const r=rec=new SR(); r.lang='pt-BR'; r.interimResults=true; r.maxAlternatives=3; r.continuous=false;
+    setListening(true);
+    // No iPad o resultado final às vezes nunca chega: paramos sozinhos depois de um silêncio
+    tMax=setTimeout(()=>finishListen(true),8000);
+    r.onresult=e=>{
+      if(r!==rec) return;
+      const alts=[]; for(const res of e.results) for(const x of res) alts.push(x.transcript);
+      const full=Array.from(e.results).map(res=>res[0].transcript).join(' ');
+      lastAlts=[full,...alts];
+      $('heard').textContent='Ouvindo: '+full;
+      if(heard(lastAlts,false)){ matched=true; finishListen(true); return }
+      clearTimeout(tSil); tSil=setTimeout(()=>finishListen(true),1600);
     };
-    rec.onerror=e=>{
-      setListening(false);
+    r.onend=()=>{ if(r===rec) finishListen(false) };
+    r.onerror=e=>{
+      if(r!==rec) return;
+      clearTimers(); setListening(false); rec=null;
       if(e.error==='network'){ $('heard').textContent='Sem internet o iPad não reconhece a voz aqui. Toque na opção ou use o microfone do teclado.'; showTyped() }
       else if(e.error==='not-allowed'||e.error==='service-not-allowed'){ $('heard').textContent='O microfone não foi liberado. Toque na opção.'; showTyped() }
       else if(e.error==='no-speech') $('heard').textContent='Não ouvi nada. Aperte Falar e tente de novo.';
+      else if(e.error!=='aborted') $('heard').textContent='Não consegui ouvir. Tente de novo.';
     };
-    rec.start();
-  }catch(e){ setListening(false); showTyped() }
+    r.start();
+  }catch(e){ clearTimers(); setListening(false); rec=null; showTyped() }
 }
-function stopListen(){ try{ dict?dict.stop().catch(()=>{}):rec?.stop() }catch(e){} setListening(false) }
+function finishListen(abort){
+  clearTimers();
+  const r=rec; rec=null; setListening(false);
+  if(r){ r.onresult=r.onend=r.onerror=null; try{ abort?r.abort():r.stop() }catch(e){} }
+  if(matched) return;
+  if(lastAlts.length) heard(lastAlts,true);
+  else if($('heard').textContent==='Pode falar…') $('heard').textContent='Não ouvi nada. Aperte Falar e tente de novo.';
+}
+function stopListen(){
+  if(dict){ try{ dict.stop().catch(()=>{}) }catch(e){} setListening(false); return }
+  if(rec){ matched=true; finishListen(true) } else setListening(false);
+  if($('heard').textContent==='Pode falar…') $('heard').textContent='';
+}
 
-function heard(alts){
+function heard(alts,final=true){
   if(S.screen!=='play'||S.done) return;
   const opts=S.q[S.i].opts;
   for(const text of alts){
@@ -291,12 +315,13 @@ function heard(alts){
       if(m){ hits.add(c); if(m>bestL){bestL=m;bestC=c} }
     }
     if(bestC&&(hits.size===1||t.includes(norm(ALL[bestC].n)))){
-      S.pick=bestC; renderQ(); stopListen();
-      $('heard').textContent='Você disse: '+text+'. Agora aperte Submeter.';
-      return;
+      S.pick=bestC; renderQ();
+      $('heard').textContent='Você disse: '+ALL[bestC].n+'. Agora aperte Submeter.';
+      return true;
     }
   }
-  $('heard').textContent='Você disse: '+(alts[0]||'')+'. Não achei nas opções, tente de novo.';
+  if(final) $('heard').textContent='Você disse: '+(alts[0]||'')+'. Não achei nas opções, tente de novo.';
+  return false;
 }
 
 /* ---------- mapa ---------- */
@@ -458,7 +483,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&!e.target.closest('button')) S.done?next():submit();
 });
 
-if(!inArtifact&&'serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(!inArtifact&&'serviceWorker' in navigator&&location.protocol==='https:') { const had=!!navigator.serviceWorker.controller; navigator.serviceWorker.register('sw.js').catch(()=>{}); let done=false; navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(had&&!done&&S.screen!=='play'){ done=true; location.reload() } }) }
 
 function boot(d){
   if(d&&d.screen==='play'&&d.q){ S=d; renderQ() }
