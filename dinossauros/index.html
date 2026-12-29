@@ -24,8 +24,8 @@ button:focus-visible{outline:5px solid #fff;outline-offset:3px}
 #caps{flex:1;display:flex;gap:8px;max-width:420px;margin:0 auto}
 #caps i{flex:1;height:12px;border-radius:9px;background:linear-gradient(#ffd23f,#ffd23f) 0/var(--k,0%) 100% no-repeat rgba(255,255,255,.55);box-shadow:0 1px 4px rgba(0,0,0,.2)}
 .rd{pointer-events:auto;width:60px;height:60px;border-radius:50%;background:rgba(255,250,240,.92);display:grid;place-items:center;box-shadow:0 3px 10px rgba(0,0,0,.25);flex:none;padding:0}
-.rd svg{width:30px;height:30px;fill:#8a4a2c}
-#leg{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:86vw;background:rgba(40,24,18,.8);color:#fff;font-weight:600;font-size:clamp(17px,2.5vw,26px);line-height:1.25;border-radius:16px;padding:.35em .8em;text-align:center;pointer-events:none}#leg:empty{display:none}
+.rd[aria-pressed=true]{background:#ffd23f}.rd svg{width:30px;height:30px;fill:#8a4a2c}
+#leg{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:min(88vw,900px);text-wrap:balance;background:rgba(40,24,18,.88);color:#fff;font-weight:600;font-size:clamp(20px,2.7vw,32px);line-height:1.25;border-radius:16px;padding:.35em .8em;text-align:center;pointer-events:none}#leg:empty{display:none}#leg.alto{bottom:auto;top:calc(max(12px,env(safe-area-inset-top)) + 72px)}#leg.lado{left:max(14px,env(safe-area-inset-left));transform:none;max-width:68vw}
 #pausado{position:fixed;inset:0;display:none;place-items:center;background:rgba(29,50,55,.62)}#pausado.on{display:grid}
 #play{width:170px;height:170px;border-radius:50%;background:#ffd23f;box-shadow:0 9px 0 #cf9a14;display:grid;place-items:center}#play svg{width:88px;height:88px;fill:#7a3d1f;margin-left:14px}
 #menu{position:fixed;inset:0;display:none;overflow:auto;-webkit-overflow-scrolling:touch;background:#2f6f73;padding:max(22px,env(safe-area-inset-top)) max(28px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(28px,env(safe-area-inset-left))}#menu.on{display:block}
@@ -51,7 +51,7 @@ h2{margin:0;font-size:clamp(26px,3.4vw,38px);line-height:1.05;font-weight:800}
 <body>
 <canvas id="tela"></canvas>
 <div id="ui">
-  <div id="topo"><button class="rd" id="casa" aria-label="Início"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z"/></svg></button><div id="caps"><i></i><i></i><i></i><i></i></div><button class="rd" id="volta" aria-label="Ouvir de novo"><svg viewBox="0 0 24 24"><path d="M12 5V1L6 6l6 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg></button><button class="rd" id="bpausa" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button></div>
+  <div id="topo"><button class="rd" id="casa" aria-label="Início"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z"/></svg></button><div id="caps"><i></i><i></i><i></i><i></i></div><button class="rd" id="bcc" aria-label="Legendas" aria-pressed="false"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm1 6v2h9v-2zm11 0v2h3v-2zM5 14v2h4v-2zm6 0v2h8v-2z"/></svg></button><button class="rd" id="volta" aria-label="Ouvir de novo"><svg viewBox="0 0 24 24"><path d="M12 5V1L6 6l6 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg></button><button class="rd" id="bpausa" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button></div>
   <div id="leg"></div><div id="gira">Vire o iPad de lado</div>
   <div id="pausado"><button id="play" aria-label="Continuar"><svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></svg></button></div>
 </div>
