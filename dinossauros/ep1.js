@@ -58,7 +58,7 @@ function enterro(o){const k=o.k||0,e=o.e||0,ys=600-270*k+e*262,yd=600+150*k,tar=
   if((o.nublado||0)<.6&&!e)al(1-(o.nublado||0)*1.6,()=>sol(-W/2+200,lerp(170,360,tar),58));
   c.save();c.translate(0,ys-600);c.globalAlpha=1-e*.4;for(const [x,s] of [[-590,.75],[-460,.5],[480,.62],[600,.85]])conifera(x,628,s*(1-e),mix('#3a7a62','#5c6a6a',o.nublado||0));c.restore();
   // chão base
-  const top=(y,cor,am=8,sd=1)=>{c.beginPath();c.moveTo(-W/2-5,1005);for(let x=-W/2-5;x<=W/2+25;x+=30)c.lineTo(x,y+am*Math.sin(x/130+sd)+am*.5*Math.sin(x/57+sd*2)+(o.morro||0)*Math.pow(x/(W/2),2)*170);c.lineTo(W/2+25,1005);c.fillStyle=cor;c.fill()};
+  const top=(y,cor,am=8,sd=1)=>{c.beginPath();c.moveTo(-W/2-5,1005);for(let x=-W/2-5;x<=W/2+55;x+=30)c.lineTo(x,y+am*Math.sin(x/130+sd)+am*.5*Math.sin(x/57+sd*2)+(o.morro||0)*Math.pow(x/(W/2),2)*170);c.lineTo(W/2+25,1005);c.fillStyle=cor;c.fill()};
   c.save();
   const corpo=()=>{const s=.86,X=30;al(1-(o.ossos||0),()=>dino(X,yd+6,s,{deita:o.deita??1,olho:(o.deita??1)>.4?'fecha':'',cor:'verde',balanco:(o.deita??1)>.9?0:undefined}));al(o.ossos||0,()=>esqueleto(X,yd+6,s,{deita:1,osso:mix('#f3e6c8','#d9a06a',o.pedra||0)}))};
   top(yd,'#a9764e',6,2);
