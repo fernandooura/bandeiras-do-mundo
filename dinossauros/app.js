@@ -12,16 +12,18 @@ function fx(n){if(FILME){eventos.push([n,now]);return}if(!AC||!buf[n])return;con
 async function abreSom(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();for(const n of FX)if(!buf[n]&&blobs['fx_'+n])buf[n]=await new Promise(async(r,j)=>AC.decodeAudioData(await blobs['fx_'+n].arrayBuffer(),r,j))}catch(e){}}
 const url={}; const fonte=n=>blobs[n]?(url[n]=url[n]||URL.createObjectURL(blobs[n])):`ep1/${n}.mp3`;
 let vozNome='';
-function voz(n){if(FILME)return;vozNome=n;som.src=fonte(n);const p=som.play();if(p)p.catch(()=>{})}
+function voz(n){if(FILME)return;if(falaAinda){falaAinda=false;if(modo==='ato')tocaLaco()}vozNome=n;som.src=fonte(n);const p=som.play();if(p)p.catch(()=>{})}
 function tamanho(){const r=Math.min(devicePixelRatio||1,2),w=innerWidth,h=innerHeight;let H=h,L=w;if(w/h>1.9)L=h*1.9;if(w/h<1.32)H=w/1.32;cv.style.width=L+'px';cv.style.height=H+'px';const e=Math.min(1,2200/(L*r));cv.width=Math.round(L*r*e);cv.height=Math.round(H*r*e);W=1000*L/H;_cache.clear()}
 function pinta(){const k=cv.height/1000;c.setTransform(k,0,0,k,cv.width/2,0);c.save();CENAS[D.segs[idx].id]();c.restore();if(A&&A.sobre)A.sobre();papel()}
 function estado(t){const s=D.segs[idx];S.t=Math.min(t,s.dur);S.tm=s.t;S.A=A;S.falando=!A&&s.leg.some(l=>t>=l[0]&&t<l[1])}
-function toca(i,t=0){idx=i;A=null;modo='fala';relogio=t;prog.seg=i;guarda();vozNome='';som.src=fonte(D.segs[i].id);som.currentTime=t;const p=som.play();if(p)p.catch(e=>{if(e.name!=='AbortError')pausa(true)});laco.pause();barra();leg()}
-function ato(){A=ATOS[D.segs[idx].act]();modo='ato';tAto=0;ocioso=0;esperando=0;dica=0;tentou=0;laco.currentTime=0;laco.volume=.5;const p=laco.play();if(p)p.catch(()=>{});leg()}
+function toca(i,t=0){idx=i;A=null;falaAinda=false;modo='fala';relogio=t;prog.seg=i;guarda();vozNome='';som.src=fonte(D.segs[i].id);som.currentTime=t;const p=som.play();if(p)p.catch(e=>{if(e.name!=='AbortError')pausa(true)});laco.pause();barra();leg()}
+function ato(antes){A=ATOS[D.segs[idx].act]();modo='ato';tAto=0;ocioso=0;esperando=0;dica=0;tentou=0;laco.currentTime=0;laco.volume=.5;falaAinda=!!antes;if(!antes)tocaLaco();leg()}
+// falaAinda: a criança tocou enquanto o Bento ainda fazia o pedido; ele termina a frase e o toque já vale
+let falaAinda=false;const tocaLaco=()=>{const p=laco.play();if(p)p.catch(()=>{})};
 function segue(){if(idx+1<D.segs.length)toca(idx+1);else fim()}
 function fim(){modo='menu';prog.feito=true;prog.seg=0;guarda();laco.pause();menu()}
 let pausado=false;
-function pausa(v){if(modo==='menu')return;pausado=v;$('pausado').classList.toggle('on',v);if(v){som.pause();laco.pause()}else{if(modo==='fala'||modo==='resp'||vozNome){som.play().catch(()=>{})}if(modo==='ato')laco.play().catch(()=>{});abreSom()}}
+function pausa(v){if(modo==='menu')return;pausado=v;$('pausado').classList.toggle('on',v);if(v){som.pause();laco.pause()}else{if(modo==='fala'||modo==='resp'||vozNome||falaAinda){som.play().catch(()=>{})}if(modo==='ato'&&!falaAinda)tocaLaco();abreSom()}}
 function barra(){const cap=D.segs[idx].cap;document.querySelectorAll('#caps i').forEach((e,i)=>{const ss=D.segs.filter(s=>s.cap===i+1),k=i+1<cap?1:i+1>cap?0:(ss.indexOf(D.segs[idx])+.5)/ss.length;e.style.setProperty('--k',k*100+'%')})}
 let legAtual='';
 function leg(){let t='';if(prog.leg&&D&&modo!=='menu'){const s=D.segs[idx];
@@ -31,14 +33,14 @@ function leg(){let t='';if(prog.leg&&D&&modo!=='menu'){const s=D.segs[idx];
   const el=$('leg');if(t!==legAtual){el.textContent=t;legAtual=t}el.classList.toggle('alto',modo==='ato');el.classList.toggle('lado',modo==='ato'&&['montar','cor'].includes(D.segs[idx].act))}
 function mudaLeg(){prog.leg=!prog.leg;guarda();botoesLeg();leg()}
 function botoesLeg(){for(const b of ['bleg','bcc'])$(b).setAttribute('aria-pressed',!!prog.leg);$('bleg').textContent=prog.leg?'Legendas ligadas':'Legendas desligadas'}
-function terminouVoz(){if(modo==='fala'&&!vozNome){D.segs[idx].act?ato():segue()}else if(modo==='resp')segue();else vozNome=''}
+function terminouVoz(){if(modo==='fala'&&!vozNome){D.segs[idx].act?ato():segue()}else if(modo==='resp')segue();else{vozNome='';if(falaAinda){falaAinda=false;if(modo==='ato'&&!pausado)tocaLaco()}}}
 som.addEventListener('ended',terminouVoz);
 function passo(dt){now+=dt;if(modo==='fala'){const r=som.currentTime;relogio+=som.paused?0:dt;if(Math.abs(relogio-r)>.12)relogio=r;estado(relogio);leg()}
   else if(modo==='ato'||modo==='resp'){tAto+=dt;ocioso+=dt;if(A.upd)A.upd(dt);if(modo==='ato'){if(A.fim){esperando+=dt;if(esperando>(A.espera||.8)){laco.pause();if(A.resposta){modo='resp';tResp=0;voz(A.resposta())}else segue();if(modo==='fala')return passo(0)}}else if(ocioso>9){ocioso=3;tentou++;dica=3.2;voz('dica_'+D.segs[idx].act)}}dica=Math.max(0,dica-dt);if(modo==='resp'&&(tResp+=dt)>9){segue();return passo(0)}estado(D.segs[idx].dur);leg()}}
 function quadroTela(ts){const dt=Math.min(.05,(ts-ultimo)/1000||0);ultimo=ts;if(modo!=='menu'&&!document.hidden&&!pausado){passo(dt);if(modo!=='menu'){pinta();if(modo==='ato'&&!A.fim&&(dica>0||(tAto<3&&ocioso>1.2))){const d=A.dica();mao(d[0],d[1],Math.sin(now*6)>0)}}}requestAnimationFrame(quadroTela)}
 const pt=e=>{const r=cv.getBoundingClientRect(),k=1000/r.height;return [(e.clientX-r.left)*k-W/2,(e.clientY-r.top)*k]};
 let dedo=null;
-cv.addEventListener('pointerdown',e=>{if(modo!=='ato'||pausado||dedo!==null)return;dedo=e.pointerId;try{cv.setPointerCapture(dedo)}catch(_){}ocioso=0;dica=0;tAto=9;A.down&&A.down(...pt(e))});
+cv.addEventListener('pointerdown',e=>{if(pausado)return;if(modo==='fala'){const s=D.segs[idx],l=s.leg[s.leg.length-1];if(!s.act||relogio<l[0]+Math.min(1.2,(l[1]-l[0])*.5))return;ato(true);estado(s.dur)}if(modo!=='ato')return;if(dedo!==null&&A.up)A.up();dedo=e.pointerId;try{cv.setPointerCapture(dedo)}catch(_){}ocioso=0;dica=0;tAto=9;A.down&&A.down(...pt(e))});
 cv.addEventListener('pointermove',e=>{if(e.pointerId!==dedo||modo!=='ato')return;ocioso=0;A.move&&A.move(...pt(e))});
 for(const n of ['pointerup','pointercancel'])cv.addEventListener(n,e=>{if(e.pointerId!==dedo)return;dedo=null;if(modo==='ato'&&A.up)A.up()});
 function menu(){document.body.classList.remove('vendo');$('menu').classList.add('on');$('pausado').classList.remove('on');pausado=false;$('continuar').style.display=prog.seg>0?'':'none';$('selo').style.display=prog.feito?'':'none';botoesLeg()}
