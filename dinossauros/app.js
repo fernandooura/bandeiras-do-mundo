@@ -16,7 +16,7 @@ function voz(n){if(FILME)return;vozNome=n;som.src=fonte(n);const p=som.play();if
 function tamanho(){const r=Math.min(devicePixelRatio||1,2),w=innerWidth,h=innerHeight;let H=h,L=w;if(w/h>1.9)L=h*1.9;if(w/h<1.32)H=w/1.32;cv.style.width=L+'px';cv.style.height=H+'px';const e=Math.min(1,2200/(L*r));cv.width=Math.round(L*r*e);cv.height=Math.round(H*r*e);W=1000*L/H;_cache.clear()}
 function pinta(){const k=cv.height/1000;c.setTransform(k,0,0,k,cv.width/2,0);c.save();CENAS[D.segs[idx].id]();c.restore();if(A&&A.sobre)A.sobre();papel()}
 function estado(t){const s=D.segs[idx];S.t=Math.min(t,s.dur);S.tm=s.t;S.A=A;S.falando=!A&&s.leg.some(l=>t>=l[0]&&t<l[1])}
-function toca(i,t=0){idx=i;A=null;modo='fala';relogio=t;prog.seg=i;guarda();vozNome='';som.src=fonte(D.segs[i].id);som.currentTime=t;const p=som.play();if(p)p.catch(()=>pausa(true));laco.pause();barra();leg()}
+function toca(i,t=0){idx=i;A=null;modo='fala';relogio=t;prog.seg=i;guarda();vozNome='';som.src=fonte(D.segs[i].id);som.currentTime=t;const p=som.play();if(p)p.catch(e=>{if(e.name!=='AbortError')pausa(true)});laco.pause();barra();leg()}
 function ato(){A=ATOS[D.segs[idx].act]();modo='ato';tAto=0;ocioso=0;esperando=0;dica=0;tentou=0;laco.currentTime=0;laco.volume=.5;const p=laco.play();if(p)p.catch(()=>{});leg()}
 function segue(){if(idx+1<D.segs.length)toca(idx+1);else fim()}
 function fim(){modo='menu';prog.feito=true;prog.seg=0;guarda();laco.pause();menu()}
