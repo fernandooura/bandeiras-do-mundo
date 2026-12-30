@@ -17,3 +17,9 @@ Na pasta `dinossauros/`, no ar em https://fernandooura.github.io/bandeiras-do-mu
 Todo toque responde exatamente onde o dedo toca: `tocado()`, em `dinossauros/ep1.js`, acerta pelo desenho do objeto, com folga de um dedo pequeno.
 
 Narração: voz `pt_BR-faber-medium` do [Piper](https://github.com/OHF-Voice/piper1-gpl) (dados CC0). O dinossauro é o *Maxakalisaurus topai*, o "Dinoprata", achado em Prata (MG) em 1998.
+
+## Cadê? (animais do fundo do mar)
+
+Na pasta `mar/`, em https://fernandooura.github.io/bandeiras-do-mundo/mar/ . Para crianças de 2 anos, com um adulto ao lado: a voz pergunta "Cadê a tartaruga?" e a criança toca no animal certo. São 6 perguntas e o jogo termina. Começa com 3 animais na tela e vai até 5, conforme os acertos da vez anterior. Instale igual: Safari, Compartilhar, "Adicionar à Tela de Início". Ao mudar qualquer arquivo, suba a versão do cache em `mar/sw.js`.
+
+O toque acerta pelo desenho do animal, com folga de 22 px: `tocado()`, em `mar/jogo.js`. Voz: [Supertonic 3](https://github.com/supertone-inc/supertonic) (MIT).

@@ -4,7 +4,7 @@ self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('bandeiras-')&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const req=e.request; if(req.method!=='GET') return;
-  if(/\/(carrinho|dinossauros)\//.test(new URL(req.url).pathname)) return; // outros jogos, cada um tem seu próprio sw.js
+  if(/\/(carrinho|dinossauros|mar)\//.test(new URL(req.url).pathname)) return; // outros jogos, cada um tem seu próprio sw.js
   const isPage=req.mode==='navigate'||/\/(index\.html)?$/.test(new URL(req.url).pathname);
   if(isPage){
     // Página: tenta a internet primeiro para pegar a versão nova; sem internet usa a guardada
