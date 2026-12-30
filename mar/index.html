@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cadê?">
+<meta name="theme-color" content="#8fcbd3">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<title>Cadê? No fundo do mar</title>
+<style>
+@font-face{font-family:"Baloo 2";font-weight:500 800;font-display:swap;src:url(fonts/baloo2.woff2) format("woff2")}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#8fcbd3;font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;color:#23454d;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none}
+button:focus-visible{outline:5px solid #fff;outline-offset:3px}
+#mar{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#fundo,#bolhas,.halo{pointer-events:none}
+.bicho{transition:transform 1.4s ease-in-out,opacity 1s}
+.bicho.entra{transition:none;opacity:0}
+.apagado{opacity:.3}
+.boia{animation:boia 6s ease-in-out infinite}
+.chao .boia{animation:none}
+@keyframes boia{50%{transform:translateY(-4px)}}
+.nao .corpo{animation:nao .9s ease-in-out}
+@keyframes nao{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.halo{opacity:0;transition:opacity 1.5s}.dica .halo{opacity:.75}
+.fe,.jato{opacity:0}.dorme .fe{opacity:1}.dorme .ab{opacity:0}
+.jato{transition:opacity 1s}.certo .jato{opacity:1}
+/* gesto de cada bicho, só quando ele é encontrado: lento e poucas vezes */
+.certo .rabo{animation:rabo 1.3s ease-in-out 3}@keyframes rabo{50%{transform:scaleX(.72)}}
+.certo .nad{animation:nad 1.9s ease-in-out 2}@keyframes nad{50%{transform:rotate(-16deg)}}
+.certo .bracos{animation:bracos 1.9s ease-in-out 2}@keyframes bracos{50%{transform:scaleY(.86)}}
+.certo[data-id=caranguejo] .corpo{animation:lado 3.8s ease-in-out}@keyframes lado{25%{transform:translateX(-26px)}75%{transform:translateX(26px)}}
+.certo[data-id=estrela] .corpo{animation:nad2 3.8s ease-in-out}@keyframes nad2{50%{transform:rotate(9deg)}}
+#bolhas circle{fill:none;stroke:#fff;stroke-width:3;animation:bolha 1.1s ease-out forwards}
+@keyframes bolha{from{opacity:.85}to{opacity:0;transform:translateY(-26px)}}
+#noite{position:fixed;inset:0;background:#143a4c;opacity:0;pointer-events:none;transition:opacity 4s}.fim #noite{opacity:.42}
+#frase{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:92vw;text-align:center;font-weight:700;font-size:clamp(18px,2.6vw,28px);line-height:1.2;background:rgba(255,250,238,.88);border-radius:99px;padding:.2em .9em;pointer-events:none}#frase:empty{display:none}
+#ouvir{position:fixed;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));width:64px;height:64px;border-radius:50%;background:rgba(255,250,238,.9);display:none;place-items:center;padding:0}#ouvir svg{width:34px;height:34px;fill:#2f6b77}
+.jogo #ouvir{display:grid}
+#inicio{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:24px;text-align:center;padding:20px}
+.jogo #inicio,.fim #inicio{display:none}
+h1{margin:0;font-weight:800;font-size:clamp(54px,10vw,104px);line-height:1;color:#1f5866}
+#jogar{width:150px;height:150px;border-radius:50%;background:#fff6e0;display:grid;place-items:center;box-shadow:0 7px 0 #d8c79b}#jogar:active{transform:translateY(4px);box-shadow:0 3px 0 #d8c79b}#jogar:disabled{opacity:.5}#jogar svg{width:76px;height:76px;fill:#2f6b77;margin-left:12px}
+#inicio p{margin:0;max-width:30em;font-weight:600;font-size:17px;color:#1f4b56;background:rgba(255,255,255,.45);border-radius:18px;padding:.5em 1em}
+#denovo{position:fixed;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(-50%);display:none;border-radius:99px;padding:.5em 1.2em;min-height:48px;font-weight:700;font-size:16px;color:#e6f2f3;background:linear-gradient(#4f8793,#4f8793) 0/0% 100% no-repeat #2b5865}
+.fim #denovo{display:block}#denovo.segura{background-size:100% 100%;transition:background-size 1.5s linear}
+@media (prefers-reduced-motion:reduce){.boia{animation:none}.bicho{transition-duration:.01s,.3s}}
+</style>
+</head>
+<body>
+<svg id="mar" aria-label="Fundo do mar"><g id="fundo"></g><g id="bichos"></g><g id="bolhas"></g></svg>
+<div id="noite"></div>
+<div id="frase" aria-live="polite"></div>
+<button id="ouvir" aria-label="Ouvir a pergunta de novo"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9zM16 8.2v7.6a4.5 4.5 0 0 0 0-7.6zM16 3.6v2.2a6.6 6.6 0 0 1 0 12.4v2.2a8.7 8.7 0 0 0 0-16.8z"/></svg></button>
+<div id="inicio"><h1>Cadê?</h1><button id="jogar" aria-label="Jogar" disabled><svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></svg></button><p>Para jogar com um adulto ao lado. São 6 perguntas e o jogo termina.</p></div>
+<button id="denovo">Adulto: segure para jogar de novo</button>
+<audio id="voz" playsinline></audio><audio id="fx" playsinline></audio>
+<script src="arte.js"></script><script src="jogo.js"></script>
+</body>
+</html>
