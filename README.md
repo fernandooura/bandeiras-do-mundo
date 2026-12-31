@@ -12,11 +12,13 @@ Na pasta `carrinho/`, no ar em https://fernandooura.github.io/bandeiras-do-mundo
 
 ## Detetives do Tempo (episódios sobre dinossauros)
 
-Na pasta `dinossauros/`, no ar em https://fernandooura.github.io/bandeiras-do-mundo/dinossauros/ . Episódios animados e narrados, em 4 capítulos curtos, com pausas para a criança participar. Episódio 1: "O osso misterioso". Instale igual: Safari, Compartilhar, "Adicionar à Tela de Início". Ao mudar qualquer arquivo, suba a versão do cache em `dinossauros/sw.js`.
+Na pasta `dinossauros/`, no ar em https://fernandooura.github.io/bandeiras-do-mundo/dinossauros/ . Episódios animados e narrados, em 4 capítulos curtos, com pausas para a criança participar. Episódio 1: "O osso misterioso". Episódio 2: "Os primeiros moravam aqui". Instale igual: Safari, Compartilhar, "Adicionar à Tela de Início". Ao mudar qualquer arquivo, suba a versão do cache em `dinossauros/sw.js`.
 
 Todo toque responde exatamente onde o dedo toca: `tocado()`, em `dinossauros/ep1.js`, acerta pelo desenho do objeto, com folga de um dedo pequeno.
 
-Narração: voz `pt_BR-faber-medium` do [Piper](https://github.com/OHF-Voice/piper1-gpl) (dados CC0). O dinossauro é o *Maxakalisaurus topai*, o "Dinoprata", achado em Prata (MG) em 1998.
+Narração: voz `pt_BR-faber-medium` do [Piper](https://github.com/OHF-Voice/piper1-gpl) (dados CC0). O dinossauro é o *Maxakalisaurus topai*, o "Dinoprata", achado em Prata (MG) em 1998. O do episódio 2 é o *Buriolestes schultzi*, de São João do Polêsine (RS), com cerca de 233 milhões de anos ([Pesquisa FAPESP](https://revistapesquisa.fapesp.br/en/the-first-land-of-the-dinosaurs/)). As pegadas de três dedos existem na mesma região, mas não se sabe de qual espécie são ([Ameghiniana](https://ameghiniana.org.ar/index.php/ameghiniana/article/view/729)), e o episódio diz isso.
+
+Cada episódio tem um arquivo de cenas (`ep1.js`, `ep2.js`) e uma pasta de áudio (`ep1/`, `ep2/`); `EPS`, em `app.js`, liga os dois. A partir do episódio 2 a narração é mais lenta, com pausas maiores.
 
 ## Cadê? (animais do fundo do mar)
 
