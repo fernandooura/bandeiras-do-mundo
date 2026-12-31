@@ -42,7 +42,8 @@ h2{margin:0;font-size:clamp(26px,3.4vw,38px);line-height:1.05;font-weight:800}
 .capitulos{display:flex;gap:10px}.capitulos button{flex:1;height:56px;border-radius:16px;background:#f0dcb0;font-weight:800;font-size:24px}
 #carga{height:8px;border-radius:9px;background:linear-gradient(#7fb069,#7fb069) 0/var(--k,0%) 100% no-repeat #ecdcb8}.pronto #carga{visibility:hidden}
 .outros{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
-.outros div{background:#3f8583;border-radius:20px;padding:14px 12px;color:#d4ece7;font-weight:700;font-size:clamp(14px,1.6vw,18px);line-height:1.15;min-height:84px;display:flex;align-items:center;justify-content:center;text-align:center}
+.outros div{border:2px dashed #5b9a97;border-radius:20px;padding:12px 10px;color:#a9cfca;flex-direction:column;gap:6px;font-weight:700;font-size:clamp(14px,1.6vw,18px);line-height:1.15;min-height:84px;display:flex;align-items:center;justify-content:center;text-align:center}
+.outros small{font-size:14px;font-weight:600;color:#cfe9e4}
 .nota{margin:0;color:#b9dad5;font-size:16px;font-weight:600}
 #gira{display:none}
 @media (orientation:portrait){.ep{grid-template-columns:1fr}.outros{grid-template-columns:repeat(2,1fr)}.vendo #gira{display:block;position:fixed;left:0;right:0;bottom:12%;text-align:center;color:#fff3d6;font-weight:800;font-size:26px}#tela{margin:auto}}
@@ -58,8 +59,8 @@ h2{margin:0;font-size:clamp(26px,3.4vw,38px);line-height:1.05;font-weight:800}
 <div id="menu"><div>
   <header><h1>Detetives do Tempo</h1><button id="bleg">Legendas</button></header>
   <section class="ep"><canvas id="capa" width="1100" height="760"></canvas><div class="info"><h2>1. O osso misterioso</h2><button class="bt" id="assistir">Assistir</button><button class="bt b" id="continuar">Continuar</button><div class="capitulos"><button data-cap="1" aria-label="Capítulo 1">1</button><button data-cap="2" aria-label="Capítulo 2">2</button><button data-cap="3" aria-label="Capítulo 3">3</button><button data-cap="4" aria-label="Capítulo 4">4</button></div><div id="carga"></div><p id="selo" style="margin:0;font-weight:700;color:#4c7a3a">Osso guardado no Museu do Rafa</p></div></section>
-  <div class="outros"><div>2. Os primeiros moravam aqui</div><div>3. O gigante de Uberaba</div><div>4. O detetive dos dentes</div><div>5. O dia em que o céu mudou</div><div>6. Eles ainda estão aqui</div></div>
-  <p class="nota">Episódios 2 a 6 em breve</p>
+  <div class="outros"><div>2. Os primeiros moravam aqui<small>em breve</small></div><div>3. O gigante de Uberaba<small>em breve</small></div><div>4. O detetive dos dentes<small>em breve</small></div><div>5. O dia em que o céu mudou<small>em breve</small></div><div>6. Eles ainda estão aqui<small>em breve</small></div></div>
+  <p class="nota">Os episódios 2 a 6 ainda não foram feitos</p>
 </div></div>
 <audio id="som" preload="auto" playsinline></audio><audio id="laco" preload="auto" playsinline></audio>
 <script src="arte.js"></script><script src="ep1.js"></script><script src="app.js"></script>
