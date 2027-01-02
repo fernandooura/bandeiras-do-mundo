@@ -2,7 +2,7 @@
 const cv=document.getElementById('tela'); c=cv.getContext('2d',{alpha:false});
 const FILME=+new URLSearchParams(location.search).get('filme')||(new URLSearchParams(location.search).has('filme')?1:0);
 // episódios: cenas, toques e pasta dos sons. Os efeitos e a música dos toques ficam em ep1/
-const EPS={1:{c:CENAS,a:ATOS,dir:'ep1',resp:'resp_dino'},2:{c:CENAS2,a:ATOS2,dir:'ep2',resp:'resp_casa'}};let ep=FILME||1,E=EPS[ep];
+const EPS={1:{c:CENAS,a:ATOS,dir:'ep1',resp:'resp_dino'},2:{c:CENAS2,a:ATOS2,dir:'ep2',resp:'resp_casa'},3:{c:CENAS3,a:ATOS3,dir:'ep3',resp:'resp_bus'}};let ep=FILME||1,E=EPS[ep];
 let D=null, idx=0, modo='menu', A=null, tAto=0, ocioso=0, esperando=0, ultimo=0, relogio=0, blobs={}, dica=0, tentou=0, tResp=0;
 const $=i=>document.getElementById(i), som=$('som'), laco=$('laco');
 let prog={}; try{prog=JSON.parse(localStorage.getItem('dinos-v1')||'{}')}catch(e){}
@@ -33,7 +33,7 @@ function leg(){let t='';if(prog.leg&&D&&modo!=='menu'){const s=D.segs[idx];
   if(modo==='fala'){const l=s.cc.find((l,i)=>relogio>=l[0]-.1&&relogio<Math.min(l[1]+.6,(s.cc[i+1]||[1e9])[0]-.1));t=l?l[2]:''}
   else if(modo==='resp')t=D.textos[vozNome]||'';
   else t=D.textos[vozNome]||s.leg[s.leg.length-1][2]}
-  const el=$('leg');if(t!==legAtual){el.textContent=t;legAtual=t}el.classList.toggle('alto',modo==='ato');el.classList.toggle('lado',modo==='ato'&&['montar','cor','fila'].includes(D.segs[idx].act))}
+  const el=$('leg');if(t!==legAtual){el.textContent=t;legAtual=t}el.classList.toggle('alto',modo==='ato');el.classList.toggle('lado',modo==='ato'&&['montar','cor','fila','ordem'].includes(D.segs[idx].act))}
 function mudaLeg(){prog.leg=!prog.leg;guarda();botoesLeg();leg()}
 function botoesLeg(){for(const b of ['bleg','bcc'])$(b).setAttribute('aria-pressed',!!prog.leg);$('bleg').textContent=prog.leg?'Legendas ligadas':'Legendas desligadas'}
 function terminouVoz(){if(modo==='fala'&&!vozNome){D.segs[idx].act?ato():segue()}else if(modo==='resp')segue();else{vozNome='';if(falaAinda){falaAinda=false;if(modo==='ato'&&!pausado)tocaLaco()}}}
@@ -50,9 +50,9 @@ function menu(){document.body.classList.remove('vendo');$('menu').classList.add(
 async function comeca(i,n=1){ep=n;E=EPS[n];D=E.D;$('menu').classList.remove('on');document.body.classList.add('vendo');tamanho();
   // destrava os dois tocadores dentro do toque (exigência do iPad)
   laco.src=fonte('laco');laco.loop=true;laco.muted=true;laco.play().then(()=>{if(modo!=='ato')laco.pause();laco.muted=false}).catch(()=>{laco.muted=false});abreSom();toca(i)}
-async function carrega(){for(const e of [1,2])EPS[e].D=await (await fetch(`ep${e}/tempos.json`)).json();D=E.D;
-  // o episódio 2 baixa depois do 1, para o primeiro abrir logo
-  for(const e of [1,2]){const X=EPS[e],ns=[...X.D.segs.map(s=>s.id),...Object.keys(X.D.soltas),...(e===1?[...FX.map(n=>'fx_'+n),'laco']:[])].map(n=>X.dir+'/'+n),sec=document.querySelector(`.ep[data-ep="${e}"]`);let n=0;
+async function carrega(){for(const e of [1,2,3])EPS[e].D=await (await fetch(`ep${e}/tempos.json`)).json();D=E.D;
+  // baixa um episódio por vez, para o primeiro abrir logo
+  for(const e of [1,2,3]){const X=EPS[e],ns=[...X.D.segs.map(s=>s.id),...Object.keys(X.D.soltas),...(e===1?[...FX.map(n=>'fx_'+n),'laco']:[])].map(n=>X.dir+'/'+n),sec=document.querySelector(`.ep[data-ep="${e}"]`);let n=0;
     const um=async k=>{for(let v=0;v<3;v++)try{const r=await fetch(k+'.mp3');if(!r.ok)throw 0;blobs[k]=await r.blob();break}catch(_){await new Promise(r=>setTimeout(r,500))}sec.querySelector('.carga').style.setProperty('--k',++n/ns.length*100+'%')};
     const fila=[...ns];await Promise.all([1,2,3,4].map(async()=>{while(fila.length)await um(fila.shift())}));sec.classList.add('pronto')}}
 document.querySelectorAll('.ep').forEach(s=>{const n=+s.dataset.ep,vai=i=>EPS[n].D&&comeca(i,n);s.querySelector('.assistir').onclick=()=>vai(0);s.querySelector('.continuar').onclick=()=>vai(pr(n).seg||0);
@@ -63,7 +63,7 @@ $('bleg').onclick=$('bcc').onclick=mudaLeg;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pausa(true)});addEventListener('resize',()=>{if(!FILME)tamanho()});
 if(!FILME&&'serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
 // miniatura do episódio no menu
-function capa(){const s=c,w=W;for(const [id,f] of [['capa',()=>{cretaceo();dino(120,840,.92,{cor:'verde',balanco:0});bento(-W/2+230,980,1.3,{})}],['capa2',()=>{triassico();buri(110,900,1.75);bento(-W/2+190,980,1.1,{ox:1})}]]){const m=$(id);c=m.getContext('2d');W=1000*m.width/m.height;const k=m.height/1000;c.setTransform(k,0,0,k,m.width/2,0);now=1;f()}c=s;W=w;_cache.clear()}
+function capa(){const s=c,w=W;for(const [id,f] of [['capa',()=>{cretaceo();dino(120,840,.92,{cor:'verde',balanco:0});bento(-W/2+230,980,1.3,{})}],['capa2',()=>{triassico();buri(110,900,1.75);bento(-W/2+190,980,1.1,{ox:1})}],['capa3',()=>{cretaceo({tarde:1});dino(90,800,.98,{cor:UB,hy:-520,balanco:0});for(let i=0;i<4;i++)carro(-330+i*215,890,1.05,CCAR[i])}]]){const m=$(id);c=m.getContext('2d');W=1000*m.width/m.height;const k=m.height/1000;c.setTransform(k,0,0,k,m.width/2,0);now=1;f()}c=s;W=w;_cache.clear()}
 // ---------- versão em vídeo: quadros determinísticos
 window.filme={async prepara(w,h){cv.width=w;cv.height=h;W=1000*w/h;await document.fonts.load('800 40px "Baloo 2"')},
   plano(){return D.segs.map((s,i)=>{const a=s.act?E.a[s.act]():null;const d=a?a.dur+(a.espera||.6):0;return {i,id:s.id,dur:s.dur,ato:d,resp:s.act==='palpite'?D.soltas[E.resp]:0}})},
