@@ -74,6 +74,8 @@ function duo(k,sel){DUO.forEach(([n,x],i)=>{const d=k[i];if(d>0)em(x,470,back(d)
 const placa=(x,n,k)=>em(x,806,back(k),0,()=>{el(0,0,48,48,'#ffd23f');c.font='800 62px "Baloo 2"';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#4a3024';c.fillText(n,0,5)});
 const janela=i=>{if(i!==2){quadro([0,1,0,5][i]);return}const L=W*1.06;c.fillStyle=gradV(0,700,'#6fc3cf','#fdf0c4');c.fillRect(-L/2,0,L,1000);morro(610,26,2,'#94bfb4');c.fillStyle='#cfa368';c.fillRect(-L/2,700,L,300);for(const [x,s] of [[-520,.9],[-380,.6],[470,.8]])conifera(x,712,s,'#3a7a62');dino(-40,720,.7,{cor:G.cor,boca:Math.abs(Math.sin(now*5))*.6});folhagem(345,372,.8,.3)};
 
+// a estante do Museu do Rafa
+function estante(){fundo('estante',()=>{c.fillStyle=gradV(0,1000,'#f7d9a2','#eab876');c.fillRect(-W/2,0,W,1000);rr(-560,120,1120,640,28,'#8a5636');rr(-530,150,1060,580,16,'#5f3a26');for(let r=0;r<2;r++)for(let i=0;i<3;i++)rr(-515+i*350,165+r*290,330,265,12,'#a56b45');c.fillStyle='#b97b4b';c.fillRect(-W/2,820,W,180)});}
 // ---------- segmentos
 const CENAS2={
 '1a'(){const a=()=>{pampa();const d=P('lembra',.5)*(1-P('hoje',.4));bento(-W/2+290,950,1.35,{fala:fala(),aceno:dentro('oi',.4),pula:dentro('bento'),lupa:q('campo')>0});balao(210,370,190,d,()=>{umero(0,-34,.44,-.2);dino(-20,104,.17,{cor:G.cor})});
@@ -116,7 +118,7 @@ const CENAS2={
     if(f>0)al(f,()=>{FILA.forEach(([n],i)=>em(0,A&&A.treme===n?Math.sin(now*24)*3:0,1,0,()=>bichoFila(n)));if(A)A.n.forEach((n,i)=>placa({peq:-480,med:-205,gig:320}[n],i+1,A.k[i]))});
     if(!A)bento(-W/2+140,1000,.95,{fala:fala(),ox:1})},
 '4b'(){const a=()=>{museu();plinto();FILA.forEach(([n],i)=>{bichoFila(n);placa({peq:-480,med:-205,gig:320}[n],i+1,1-P('hoje',.5))});bento(60,1000,.9,{fala:fala(),ox:1})};
-    const b=()=>{fundo('estante',()=>{c.fillStyle=gradV(0,1000,'#f7d9a2','#eab876');c.fillRect(-W/2,0,W,1000);rr(-560,120,1120,640,28,'#8a5636');rr(-530,150,1060,580,16,'#5f3a26');for(let r=0;r<2;r++)for(let i=0;i<3;i++)rr(-515+i*350,165+r*290,330,265,12,'#a56b45');c.fillStyle='#b97b4b';c.fillRect(-W/2,820,W,180)});
+    const b=()=>{estante();
       umero(-350,310,.44,-.1);const k=P('peca',1.8,1.2),x=0,y=lerp(870,325,k)-Math.sin(k*Math.PI)*60;em(x,y,lerp(1,.8,k),0,()=>{rr(-120,-130,240,230,34,'#c98a5a');pegada(0,34,.78,0)});if(q('peca')>3)brilhos(0,300,190,10,(q('peca')-3)/1.6);bento(W/2-190,985,1.1,{fala:fala(),vira:1})};
     const d=()=>{fundo('praia2',()=>{c.fillStyle=gradV(0,420,'#8fd0ec','#e6f5ee');c.fillRect(-W/2,0,W,1000);c.fillStyle='#5fb0c8';c.fillRect(-W/2,330,W,120);c.fillStyle='#f0d595';c.fillRect(-W/2,430,W,570);morro(430,8,2,'#e3c17e');pintas(70,5,-W/2,480,W/2,990,'rgba(180,130,60,.35)',4,9)});
       const pe=(x,y,s,k)=>al(k,()=>em(x,y,s,.1,()=>{forma('M-62 -40C-74 -120 60 -150 72 -50C80 20 50 60 54 130C52 190 -36 196 -44 132C-46 70 -54 20 -62 -40Z','#cfa25c');[[-54,-132,24],[-14,-156,20],[22,-156,18],[52,-140,16],[76,-116,14]].forEach(([x,y,r])=>el(x,y,r,r*1.15,'#cfa25c'))}));
